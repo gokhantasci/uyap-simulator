@@ -182,6 +182,17 @@ const server = http.createServer((req, res) => {
     await page.waitForSelector('#quest-progress-badge');
     assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('5/5'), 'Quests must persist in localStorage');
 
+    // 1280x800 check: all 18 menus must fit on one line without horizontal overflow
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.click('#tab-btn-is_listesi');
+    await page.waitForTimeout(120);
+    const mb1280 = await page.evaluate(() => {
+      const mb = document.querySelector('#uyap-menubar');
+      return { scrollW: mb.scrollWidth, clientW: mb.clientWidth, overflow: mb.scrollWidth > mb.clientWidth + 1 };
+    });
+    assert.equal(mb1280.overflow, false, `Menubar overflows at 1280px: ${JSON.stringify(mb1280)}`);
+    await page.screenshot({ path: path.join(SHOT_DIR, 'sim_07_1280.png') });
+
     // Mobile check (390x844)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);

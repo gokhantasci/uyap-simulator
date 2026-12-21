@@ -85,7 +85,20 @@
     info: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#38bdf8" stroke="#0369a1"/><text x="8" y="11.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Georgia">i</text></svg>',
     env: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" fill="#fde047" stroke="#ca8a04" stroke-width="0.9"/><path d="M1.5 3.5L8 8.5l6.5-5" fill="none" stroke="#a16207" stroke-width="0.9"/></svg>',
     arrowDoc: '<svg viewBox="0 0 28 16" width="28" height="14" aria-hidden="true"><path d="M1 8h5V5l5 4-5 4v-3H1z" fill="#f59e0b" stroke="#b45309" stroke-width="0.5"/><path d="M16 2h7l3 3v9H16z" fill="#fff" stroke="#64748b" stroke-width="0.8"/><path d="M18 6h5M18 9h6M18 11.5h4" stroke="#475569" stroke-width="0.9"/></svg>',
-    dotSmall: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/><circle cx="8" cy="8" r="2.5" fill="#fef2f2"/></svg>'
+    dotSmall: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/><circle cx="8" cy="8" r="2.5" fill="#fef2f2"/></svg>',
+    folderDark: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 3.5h5l1.5 1.5h6.5v8.5h-13z" fill="#64748b" stroke="#334155" stroke-width="0.8"/></svg>',
+    folderYellowSm: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 3.5h5l1.5 1.5h6.5v8.5h-13z" fill="#fbbf24" stroke="#b45309" stroke-width="0.8"/></svg>',
+    folderSearchSm: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 4h4.5l1.2 1.2H12v7.3H1z" fill="#fbbf24" stroke="#b45309" stroke-width="0.7"/><circle cx="11.2" cy="6.2" r="3" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="1.2"/><path d="M13.3 8.3L15.2 10.2" stroke="#1e3a8a" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    docLinesSm: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 1.5h7l3 3v10H3z" fill="#fff" stroke="#64748b" stroke-width="0.8"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3.5" stroke="#2563eb" stroke-width="0.9"/></svg>',
+    bellSm: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2a4 4 0 00-4 4v3.5L2.5 11h11L12 9.5V6a4 4 0 00-4-4z" fill="#facc15" stroke="#b45309" stroke-width="0.8"/><circle cx="8" cy="12.5" r="1.3" fill="#b91c1c"/></svg>',
+    monitorSm: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" fill="#60a5fa" stroke="#1e3a8a" stroke-width="0.8"/><path d="M5.5 13h5M8 11v2" stroke="#334155" stroke-width="1.1"/></svg>',
+    refreshBlue: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12.8 8a4.8 4.8 0 11-1.3-3.3" fill="none" stroke="#1d6fd1" stroke-width="1.8" stroke-linecap="round"/><path d="M11.6 2.3l1.8 2.9-3.3.3z" fill="#1d6fd1"/></svg>',
+    searchBlue: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.2" fill="#e0f2fe" stroke="#1d6fd1" stroke-width="1.6"/><path d="M10 10l4 4" stroke="#1e40af" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    helpSmall: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#2563eb"/><text x="8" y="11.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="Arial">?</text></svg>',
+    printSmall: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="4" y="2" width="8" height="3.5" fill="#fff" stroke="#64748b" stroke-width="0.8"/><rect x="2" y="5.5" width="12" height="5.5" rx="0.8" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/><rect x="4" y="9" width="8" height="5" fill="#fff" stroke="#64748b" stroke-width="0.8"/></svg>',
+    arrowDown: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.5v9.5M4.5 8.5L8 12.2l3.5-3.7" fill="none" stroke="#4b5563" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    arrowUp: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#64748b" stroke-width="1.1"/><path d="M8 11.2V4.8M5.5 7.3L8 4.8l2.5 2.5" fill="none" stroke="#475569" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    calc657: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="#1d4ed8"/><rect x="3.5" y="3.5" width="9" height="3" fill="#fff"/><path d="M4.5 9h2M9.5 9h2M4.5 11.5h2M9.5 11.5h2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>'
   };
 
   // ---------- Toast / Status / Quests ----------
@@ -408,6 +421,19 @@
       btn.addEventListener('click', () => runAction(b.action, b.args));
       tb.appendChild(btn);
     });
+    const s657 = document.createElement('span');
+    s657.className = 'tb-sep';
+    s657.setAttribute('aria-hidden', 'true');
+    tb.appendChild(s657);
+    const b657 = document.createElement('button');
+    b657.type = 'button';
+    b657.id = 'tb-btn-657';
+    b657.className = 'tb-btn-657';
+    b657.title = '657 Kesinleşme Zaman Hesaplayıcı (Ctrl+Alt+K)';
+    b657.setAttribute('aria-label', '657 Kesinleşme Zaman Hesaplayıcı');
+    b657.innerHTML = `${ICONS.calc657}<span>657</span>`;
+    b657.addEventListener('click', () => runAction('action:plugin_kesinlesme'));
+    tb.appendChild(b657);
 
     $('#btn-quick-case-search').addEventListener('click', () => openTab('ceza_arama'));
     $('#tab-scroll-left').addEventListener('click', () => { $('#workspace-tablist').scrollLeft -= 150; });
@@ -670,20 +696,24 @@
           <div class="is-sidebar-hdr">Aktif Görevlendirmeler</div>
           <div class="is-tree">
             <div class="is-tree-root">
+              ${ICONS.folderDark}
               <div><strong style="display:block">${esc(state.unit.name)}</strong><span class="cell-sub">${esc(state.unit.role)}</span></div>
             </div>
-            ${folders.map(f => `<button type="button" class="is-tree-item${state.workFolder === f.id ? ' active' : ''}" data-folder="${f.id}">${ICONS.folderBlue}<span>${esc(f.label)}</span></button>`).join('')}
+            <div class="is-tree-children">
+              ${folders.map(f => `<button type="button" class="is-tree-item${state.workFolder === f.id ? ' active' : ''}" data-folder="${f.id}">${ICONS.folderBlue}<span>${esc(f.label)}</span></button>`).join('')}
+            </div>
           </div>
         </aside>
         <section class="is-main">
           <div class="is-toolbar">
             <div class="is-tb-left">
-              <button type="button" class="uyap-btn uyap-btn-primary" id="is-btn-new">${ICONS.docNew}<span>Yeni İşler</span></button>
-              <button type="button" class="uyap-btn" id="is-btn-detail-search">Detaylı Arama</button>
-              <button type="button" class="uyap-btn" id="is-btn-help">Yardım</button>
-              <button type="button" class="uyap-btn" id="is-btn-refresh" title="Yenile">↻ Yenile</button>
-              <button type="button" class="uyap-btn" id="is-btn-print" title="Yazdır">Yazdır</button>
-              <button type="button" class="uyap-btn" id="is-btn-csv" title="CSV indir">CSV</button>
+              <button type="button" class="is-flat-btn" id="is-btn-new">${ICONS.refreshBlue}<span><strong>Yeni İşler</strong></span></button>
+              <button type="button" class="is-flat-btn" id="is-btn-csv" title="CSV olarak indir" aria-label="CSV indir">${ICONS.arrowDown}</button>
+              <button type="button" class="is-flat-btn" id="is-btn-detail-search">${ICONS.searchBlue}<span>Detaylı Arama</span></button>
+              <button type="button" class="is-flat-btn" id="is-btn-help">${ICONS.helpSmall}<span>Yardım</span></button>
+              <button type="button" class="is-flat-btn" id="is-btn-refresh" title="Yenile" aria-label="Yenile">${ICONS.refreshBlue}</button>
+              <button type="button" class="is-flat-btn" id="is-btn-print" title="Yazdır" aria-label="Yazdır">${ICONS.printSmall}</button>
+              <button type="button" class="is-flat-btn" id="is-btn-top-scroll" title="Üste git" aria-label="Üste git">${ICONS.arrowUp}</button>
             </div>
             <div class="is-tb-right">
               <button type="button" class="flag-btn${state.workPrioFilter === 'ribbon' ? ' active' : ''}" data-prio="ribbon" title="Öncelikli (Kurdele)">${ICONS.ribbon}</button>
@@ -703,6 +733,7 @@
                   <th scope="col" class="has-sort-btn" data-type="text"><button type="button" commandfor="is-list-table" command="--sort" aria-description="Sıralanabilir">Dosya <span class="sort-ind" aria-hidden="true"></span></button></th>
                   <th scope="col" class="has-sort-btn" data-type="text"><button type="button" commandfor="is-list-table" command="--sort" aria-description="Sıralanabilir">Başlatan <span class="sort-ind" aria-hidden="true"></span></button></th>
                   <th scope="col" class="has-sort-btn" data-type="text"><button type="button" commandfor="is-list-table" command="--sort" aria-description="Sıralanabilir">Gönderen <span class="sort-ind" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="cell-center" title="İşlem / Evrak" aria-label="İşlem ve Evrak"></th>
                   <th scope="col" class="has-sort-btn" data-type="text"><button type="button" commandfor="is-list-table" command="--sort" aria-description="Sıralanabilir">Tarih <span class="sort-ind" aria-hidden="true"></span></button></th>
                   <th scope="col">Açıklama</th>
                 </tr>
@@ -716,9 +747,10 @@
                     <td data-value="${esc(w.dosya)}" style="white-space:pre-line">${esc(w.dosya)}</td>
                     <td data-value="${esc(w.baslatanKurum)}">${esc(w.baslatanKurum)}<span class="cell-sub">${esc(w.baslatanKisi)}</span></td>
                     <td data-value="${esc(w.gonderenKurum)}">${esc(w.gonderenKurum)}<span class="cell-sub">${esc(w.gonderenKisi)}</span></td>
-                    <td data-value="${esc(w.tarih)}">${esc(w.tarih)}<span class="cell-sub">${esc(w.tarihGun)}${w.status === 'approved' ? ' • Onaylandı' : w.status === 'rejected' ? ' • Reddedildi' : ''}</span></td>
-                    <td><div class="cell-bold">${esc(w.baslik)}</div><span class="cell-sub">${esc(w.detay)}</span></td>
-                  </tr>`).join('') : '<tr><td colspan="8" style="padding:18px;text-align:center;color:#6b7280">Bu klasörde veya arama kriterinde kayıt bulunamadı.</td></tr>'}
+                    <td class="cell-icon-pair">${ICONS.arrowDoc}</td>
+                    <td data-value="${esc(w.tarih)}" style="white-space:nowrap">${esc(w.tarih)}<span class="cell-sub">${esc(w.tarihGun)}${w.status === 'approved' ? ' • Onaylandı' : w.status === 'rejected' ? ' • Reddedildi' : ''}</span></td>
+                    <td><div class="cell-title">${esc(w.baslik)}</div><span class="cell-sub">${esc(w.detay)}</span></td>
+                  </tr>`).join('') : '<tr><td colspan="9" style="padding:18px;text-align:center;color:#6b7280">Bu klasörde veya arama kriterinde kayıt bulunamadı.</td></tr>'}
               </tbody>
             </table>
           </div>
@@ -751,6 +783,7 @@
     $('#is-btn-help', panel).addEventListener('click', () => showHelpModal());
     $('#is-btn-refresh', panel).addEventListener('click', () => { renderPanel('is_listesi'); toast('İş Listesi güncellendi.'); });
     $('#is-btn-print', panel).addEventListener('click', () => window.print());
+    $('#is-btn-top-scroll', panel).addEventListener('click', () => { const sc = $('.table-scroll', panel); if (sc) sc.scrollTop = 0; });
     $('#is-btn-csv', panel).addEventListener('click', () => exportCsv('uyap-is-listesi.csv', ['Dosya', 'Baslatan', 'Gonderen', 'Tarih', 'Baslik', 'Durum'], rows.map(w => [w.dosya.replace(/\n/g, ' '), w.baslatanKurum, w.gonderenKurum, w.tarih, w.baslik, w.status])));
 
     $$('#is-list-table tbody tr[data-wid]', panel).forEach(tr => {
@@ -861,16 +894,16 @@
   // 2) AYRINTILI CEZA DOSYA BİLGİLERİ
   function buildGaugeSvg(c) {
     const pct = Math.max(0.02, Math.min(1, c.gecenGun / Math.max(1, c.hedefGun)));
-    const r = 70, circ = 2 * Math.PI * r;
+    const r = 74, circ = 2 * Math.PI * r;
     const dash = (pct * circ).toFixed(2);
     return `
       <div class="gauge-svg-wrap">
-        <svg viewBox="0 0 168 168" width="168" height="168" role="img" aria-label="Hedef süre: ${c.hedefGun} gün, geçen süre: ${c.gecenGun} gün">
-          <circle cx="84" cy="84" r="80" fill="none" stroke="#15803d" stroke-width="1.4"/>
-          <circle cx="84" cy="84" r="${r}" fill="none" stroke="#e5e7eb" stroke-width="18"/>
-          <circle cx="84" cy="84" r="${r}" fill="none" stroke="#228b22" stroke-width="18"
-            stroke-dasharray="${dash} ${circ.toFixed(2)}" transform="rotate(-90 84 84)"/>
-          <circle cx="84" cy="84" r="60" fill="none" stroke="#15803d" stroke-width="1.4"/>
+        <svg viewBox="0 0 178 178" width="178" height="178" role="img" aria-label="Hedef süre: ${c.hedefGun} gün, geçen süre: ${c.gecenGun} gün">
+          <circle cx="89" cy="89" r="85" fill="none" stroke="#2d8a2d" stroke-width="1.4"/>
+          <circle cx="89" cy="89" r="${r}" fill="none" stroke="#edf0f3" stroke-width="20"/>
+          <circle cx="89" cy="89" r="${r}" fill="none" stroke="#228422" stroke-width="20"
+            stroke-dasharray="${dash} ${circ.toFixed(2)}" transform="rotate(-90 89 89)"/>
+          <circle cx="89" cy="89" r="63" fill="none" stroke="#2d8a2d" stroke-width="1.4"/>
         </svg>
         <div class="gauge-center">
           <span class="g-label">Dosyanız</span>
@@ -893,13 +926,13 @@
         return `<div class="tree-node">
           <button type="button" class="tree-row${cls}" data-toggle="${k}" aria-expanded="${Boolean(n.expanded)}">
             <span>${n.expanded ? '▾' : '▸'}</span>
-            <span>${n.type === 'bell' ? '🔔' : n.type === 'root' ? '🖥️' : '📁'}</span>
+            ${n.type === 'bell' ? ICONS.bellSm : n.type === 'root' ? ICONS.monitorSm : ICONS.folderBlue}
             <span>${esc(n.name)}</span>
           </button>
           <div class="tree-children" id="tc-${k}"${n.expanded ? '' : ' hidden'}>${renderTreeHtml(n.children, k)}</div>
         </div>`;
       }
-      return `<div class="tree-node"><button type="button" class="tree-row" data-doc-id="${esc(n.docId)}"><span>📄</span><span>${esc(n.name)}</span></button></div>`;
+      return `<div class="tree-node"><button type="button" class="tree-row" data-doc-id="${esc(n.docId)}">${ICONS.docLinesSm}<span>${esc(n.name)}</span></button></div>`;
     }).join('');
   }
 
@@ -957,11 +990,11 @@
             <div style="font-size:11px;font-weight:700;color:#1f2937">Dosya Evrakı</div>
             <div class="doc-tree-box" role="tree" aria-label="Dosya Evrak Ağacı">${renderTreeHtml(c.tree)}</div>
             <div class="doc-tree-btns">
-              <button type="button" class="uyap-btn" id="cd-btn-evraklar">📁 Evrakları Göster</button>
-              <button type="button" class="uyap-btn" id="cd-btn-gerekceli">📄 Gerekçeli Karar</button>
-              <button type="button" class="uyap-btn" id="cd-btn-onemli">⭐ Önemli Evraklar</button>
-              <button type="button" class="uyap-btn" id="cd-btn-iddianame">📋 İddianame</button>
-              <button type="button" class="uyap-btn" id="cd-btn-ptt">📮 PTT Tebligatları</button>
+              <button type="button" class="uyap-btn" id="cd-btn-evraklar">${ICONS.folderYellowSm}<span>Evrakları Göster</span></button>
+              <button type="button" class="uyap-btn" id="cd-btn-gerekceli">${ICONS.folderYellowSm}<span>Gerekçeli Karar</span></button>
+              <button type="button" class="uyap-btn" id="cd-btn-onemli">${ICONS.folderSearchSm}<span>Önemli Evraklar</span></button>
+              <button type="button" class="uyap-btn" id="cd-btn-iddianame">${ICONS.folderSearchSm}<span>İddianame</span></button>
+              <button type="button" class="uyap-btn" id="cd-btn-ptt">${ICONS.env}<span>PTT Tebligatları</span></button>
             </div>
           </div>
           <div class="gauge-pane">
@@ -1008,9 +1041,11 @@
           <button type="button" class="uyap-btn" id="cd-f-yasa">Yasa Yolu Bilgileri</button>
           <button type="button" class="uyap-btn" id="cd-f-takip">Sanık Karar Takip Formu</button>
           <button type="button" class="uyap-btn" id="cd-f-ilam">İlam Dosya Bilgileri</button>
+          <button type="button" class="uyap-btn uyap-btn-657" id="cd-f-657">657 Kesinleşme</button>
           <button type="button" class="uyap-btn" id="cd-f-erteleme">Taraf Erteleme Kararları</button>
           <button type="button" class="uyap-btn" id="cd-f-cezaevi">Kişi Cezaevi Bilgileri</button>
-          <button type="button" class="uyap-btn" id="cd-f-kapat">Kapat</button>
+          <button type="button" class="uyap-btn" id="cd-f-diger">Diğer Dosya Bilgileri</button>
+          <button type="button" class="uyap-btn uyap-btn-close-green" id="cd-f-kapat">Kapat</button>
         </div>
       </div>
     </div>`;
@@ -1046,8 +1081,10 @@
     $('#cd-f-yasa', panel).addEventListener('click', () => showYasaYoluModal(c));
     $('#cd-f-takip', panel).addEventListener('click', () => openDialog({ title: `Sanık Karar Takip Formu — ${c.id}`, bodyHtml: `<p><strong>Dosya:</strong> ${esc(c.id)} — ${esc(c.suc)}</p><p><strong>Karar:</strong> ${esc(c.tumKarar || 'Henüz karar verilmedi.')}</p><p><strong>İlamat:</strong> ${esc(c.parties[0]?.ilamat || 'Oluşturulmadı')}</p>` }));
     $('#cd-f-ilam', panel).addEventListener('click', () => openDialog({ title: `İlam Dosya Bilgileri — ${c.id}`, bodyHtml: `<p><strong>İlamat:</strong> ${esc(c.parties[0]?.ilamat || 'Kesinleşme sonrası oluşturulacaktır.')}</p><p><strong>Kesinleşme:</strong> ${esc(c.parties[0]?.kesinlesmeTarihi || 'Beklemede')} ${esc(c.parties[0]?.kesinlesmeTuru || '')}</p>` }));
+    $('#cd-f-657', panel).addEventListener('click', () => window.UyapPlugin657?.openKesinlesmeDialog(null, `${c.id} · ${c.kararTarihi || c.acilisTarihi}`));
     $('#cd-f-erteleme', panel).addEventListener('click', () => openDialog({ title: 'Taraf Erteleme Kararları', bodyHtml: '<p>Bu sentetik dosyada aktif erteleme/HAGB denetim kaydı bulunmamaktadır.</p>' }));
     $('#cd-f-cezaevi', panel).addEventListener('click', () => openDialog({ title: 'Kişi Cezaevi Bilgileri (Sentetik)', bodyHtml: `<p>${c.statu.includes('Tutuklu') ? '<strong>Durum:</strong> Örnek İl 1 Nolu Kapalı Ceza İnfaz Kurumu (Sentetik tutuklu kaydı).' : 'Bu dosyada cezaevi kaydı bulunmamaktadır.'}</p>` }));
+    $('#cd-f-diger', panel).addEventListener('click', () => openDialog({ title: `Diğer Dosya Bilgileri — ${c.id}`, bodyHtml: `<p><strong>Dosya Türü:</strong> ${esc(c.tur)}</p><p><strong>C.B.S No:</strong> ${esc(c.cbsYil)}/${esc(c.cbsNo)}</p><p><strong>Hedef Süre:</strong> ${esc(c.gecenGun)} / ${esc(c.hedefGun)} gün</p>`, closedby: 'any' }));
     $('#cd-f-kapat', panel).addEventListener('click', () => closeTab('dosya_detay'));
   }
 
@@ -1163,9 +1200,9 @@
             <caption class="sr-only">PTT Tebligat Listesi</caption>
             <thead>
               <tr>
-                <th>#</th><th>Dosya No</th><th>Tebligat Yapılan Kişi</th><th>Gönderi Tipi</th><th>Tebligat Türü</th><th>Tebligat Tipi</th>
-                <th class="col-addr">Tebligat Adresi</th><th>Tebligat Sonucu</th><th>Barkod No</th><th>İlişkili Barkod</th>
-                <th class="cell-num">Tebligat Tutarı</th><th>Oluşturma Tarihi</th><th>Tebliğ Edilen Evrak</th><th class="col-unit">Oluşturan Birim Adı</th>
+                <th>#</th><th>Dosya<br>No</th><th>Tebligat<br>Yapılan Kişi</th><th>Gönderi<br>Tipi</th><th>Tebligat<br>Türü</th><th>Tebligat<br>Tipi</th>
+                <th class="col-addr">Tebligat<br>Adresi</th><th>Tebligat<br>Sonucu</th><th>Barkod<br>No</th><th>İlişkili<br>Barkod</th>
+                <th class="cell-num">Tebligat<br>Tutarı</th><th>Oluşturma<br>Tarihi</th><th>Tebliğ Edilen<br>Evrak</th><th class="col-unit">Oluşturan<br>Birim Adı</th>
               </tr>
             </thead>
             <tbody>
