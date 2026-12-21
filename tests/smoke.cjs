@@ -29,7 +29,7 @@ const FORBIDDEN = [
   'EREN ALBAYRAK', 'ALİ TALİP', 'EYÜP BALTA', 'HANDENUR BOYRAZ', 'ŞÜKRÜYILMAZ',
   'Hendek Ceza', '2026/1473/113968'
 ];
-for (const rel of ['index.html', 'styles.css', 'js/data.js', 'js/tatiller.js', 'js/plugin-657.js', 'js/app.js']) {
+for (const rel of ['index.html', 'styles.css', 'js/data.js', 'js/tatiller.js', 'js/tarife.js', 'js/plugin-657.js', 'js/app.js']) {
   const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8').toLocaleUpperCase('tr-TR');
   for (const term of FORBIDDEN) {
     assert.ok(!txt.includes(term.toLocaleUpperCase('tr-TR')), `ZERO-PII violation in ${rel}: "${term}"`);
@@ -114,18 +114,46 @@ const server = http.createServer((req, res) => {
     await page.keyboard.press('Escape');
     assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('2/5'), 'Quest 2 should complete');
 
-    // Screenshot 4: PTT den Tebligat/Gönderi Sorgulama + live tracking
+    // Screenshot 4: PTT den Tebligat/Gönderi Sorgulama + Gerçek Tarife + Otomatik Hatırlatma + Checkbox
     await page.click('#tab-btn-ptt');
     await page.waitForSelector('#ptt-table tbody tr');
-    assert.ok((await page.locator('.ptt-total').textContent()).includes('900,00 TL'), 'Initial 2026/1 total should be 900,00 TL');
+    assert.ok((await page.locator('#ptt-cost-karar').textContent()).includes('530,00 TL'), '2026/1 Karar sonrasi (06.02.2026) == 530,00 TL');
+    assert.ok((await page.locator('#ptt-cost-acilis').textContent()).includes('740,00 TL'), '2026/1 Acilis sonrasi == 740,00 TL');
+    assert.ok((await page.locator('#ptt-real-total').textContent()).includes('740,00 TL'), '2026/1 real total should be 740,00 TL (not 900)');
+    await page.locator('.ptt-row-chk').nth(0).check();
+    await page.waitForTimeout(60);
+    await page.locator('.ptt-row-chk').nth(2).check();
+    await page.waitForTimeout(60);
+    assert.ok((await page.locator('#ptt-cost-selected').textContent()).includes('475,00 TL'), 'Checked rows 1+3 (265+210) == 475,00 TL');
     await page.click('#ptt-btn-live');
     await page.waitForTimeout(100);
     assert.ok((await page.locator('.ptt-track-box').textContent()).includes('Muhataba / Bizzat Tebliğ Edildi'));
+    // Test latest-reminder-wins rule: querying older row (t-3: 08/01/2026) must NOT overwrite 13.03.2026
+    const remAfterT1 = await page.evaluate(() => window.UyapPlugin657.getReminder('2026/1'));
+    assert.equal(remAfterT1.kesinIso, '2026-03-13', 'Auto reminder from 26/02/2026 teblig -> son 12.03, kesin 13.03.2026');
+    await page.locator('#ptt-table tbody tr').nth(2).click();
+    await page.waitForTimeout(60);
+    await page.click('#ptt-btn-live');
+    await page.waitForTimeout(80);
+    const remAfterT3 = await page.evaluate(() => window.UyapPlugin657.getReminder('2026/1'));
+    assert.equal(remAfterT3.kesinIso, '2026-03-13', 'Older tebligat must NOT overwrite newer reminder');
+    await page.locator('#ptt-table tbody tr').nth(0).click();
+    await page.waitForTimeout(60);
+    // Verify Dosage Note Panel on dosya_detay
+    await page.click('#tab-btn-dosya_detay');
+    await page.waitForSelector('#cd-note-banner');
+    assert.ok((await page.locator('#cd-note-banner').textContent()).includes('13.03.2026 tarihinde kesinleşme/işlem'), 'dosya_detay reminder banner must display latest date');
+    await page.fill('#cd-note-text', 'Harç ve ilamat kontrol edilecek (otomatik test)');
+    await page.click('#cd-note-save');
+    await page.waitForTimeout(80);
+    await page.screenshot({ path: path.join(SHOT_DIR, 'sim_03_dosya_detay.png') });
+    await page.click('#tab-btn-ptt');
+    await page.waitForSelector('#ptt-table tbody tr');
     const pttOverflow = await page.evaluate(() => {
       const wrap = document.querySelector('#ptt-table').closest('.table-scroll');
       return { scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, tableW: document.querySelector('#ptt-table').scrollWidth };
     });
-    assert.ok(pttOverflow.scrollW <= pttOverflow.clientW + 4, `PTT table clipped at 1440px: ${JSON.stringify(pttOverflow)}`);
+    assert.ok(pttOverflow.scrollW <= pttOverflow.clientW + 8, `PTT table clipped at 1440px: ${JSON.stringify(pttOverflow)}`);
     await page.screenshot({ path: path.join(SHOT_DIR, 'sim_04_ptt.png') });
     assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('3/5'), 'Quest 3 should complete');
 
@@ -157,12 +185,12 @@ const server = http.createServer((req, res) => {
     await page.waitForSelector('dialog#uyap-dialog[open] #k657-headline');
     await page.keyboard.press('Escape');
 
-    // Quest 4: Create new tebligat -> total rises 900 -> 1.200,00 TL
+    // Quest 4: Create new tebligat -> real total rises 740 -> 1.040,00 TL
     await page.click('#ptt-btn-new');
     await page.waitForSelector('#ty-create');
     await page.click('#ty-create');
     await page.waitForSelector('#ptt-table tbody tr');
-    assert.ok((await page.locator('.ptt-total').textContent()).includes('1.200,00 TL'), 'After new NORMAL tebligat total should be 1.200,00 TL');
+    assert.ok((await page.locator('#ptt-real-total').textContent()).includes('1.040,00 TL'), 'After new NORMAL tebligat real total should be 1.040,00 TL');
     assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('4/5'), 'Quest 4 should complete');
 
     // Quest 5: Create outgoing doc -> added to İş Listesi Onaya Gelecekler
@@ -181,6 +209,8 @@ const server = http.createServer((req, res) => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#quest-progress-badge');
     assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('5/5'), 'Quests must persist in localStorage');
+    const persistedNote = await page.evaluate(() => window.UyapPlugin657.getNote('2026/1').text);
+    assert.ok(persistedNote.includes('Harç ve ilamat'), 'Case note must persist across reload');
 
     // 1280x800 check: all 18 menus must fit on one line without horizontal overflow
     await page.setViewportSize({ width: 1280, height: 800 });

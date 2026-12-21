@@ -179,6 +179,7 @@
     {
       id: 'arac657', label: '657 Araçları', plugin: true, items: [
         { label: 'Kesinleşme Zaman Hesaplayıcı', shortcut: 'Ctrl+Alt+K', action: 'action:plugin_kesinlesme' },
+        { label: 'Dosya Hatırlatmaları & Notlar', action: 'action:plugin_hatirlatmalar' },
         { label: 'Hızlı Yargı Süreleri Tablosu', action: 'action:plugin_sureler' },
         { sep: true },
         { label: 'UYAP Eklenti Haritası (CEZAWeb)', action: 'action:plugin_harita' }

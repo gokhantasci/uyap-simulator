@@ -936,11 +936,78 @@ th[aria-sort="descending"] .sort-ind::after { content: "▼"; opacity: 1; }
 
 .case-mid-grid {
   display: grid;
-  grid-template-columns: minmax(380px, 1.65fr) minmax(250px, 1fr);
+  grid-template-columns: minmax(290px, 1.25fr) minmax(280px, 0.98fr) minmax(245px, 0.85fr);
   gap: 8px;
-  min-height: 215px;
+  min-height: 220px;
   flex: 0 0 auto;
 }
+.dosya-note-pane {
+  border: 1px solid #93c5fd;
+  background: #ffffff;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+}
+.dosya-note-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.dosya-note-banner {
+  padding: 5px 7px;
+  border-radius: 2px;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.dosya-note-banner.is-overdue { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.dosya-note-banner.is-future { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.dosya-note-banner.is-today { background: #fefce8; border-color: #fde047; color: #854d0e; }
+.dosya-note-textarea {
+  flex: 1 1 auto;
+  min-height: 92px;
+  width: 100%;
+  resize: vertical;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.dosya-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.dosya-note-meta { font-size: 9.5px; color: #64748b; }
+.ptt-cost-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 5px 8px;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  font-size: 11px;
+  color: #1e293b;
+  flex-shrink: 0;
+}
+.ptt-cost-strip strong.pc-title { color: #1d4ed8; }
+.ptt-cost-strip input[type="date"] { height: 21px; padding: 0 4px; font-size: 10.5px; }
+.ptt-cost-chip { white-space: nowrap; }
+.ptt-cost-chip .pc-blue { color: #1d4ed8; font-weight: 700; }
+.ptt-cost-chip .pc-green { color: #166534; font-weight: 700; }
+.ptt-cost-chip .pc-red { color: #b91c1c; font-weight: 700; }
+.uyap-old-fee { color: #b91c1c; text-decoration: line-through; opacity: 0.85; }
+.uyap-real-fee { color: #166534; font-weight: 700; }
 .doc-tree-pane {
   display: flex;
   flex-direction: column;
@@ -1293,6 +1360,7 @@ dialog#uyap-dialog[open] .dlg-chrome { display: flex; flex-direction: column; ma
   .menu-search-wrap { width: 122px; }
   .is-search-box { width: 190px; }
   .case-footer-fields { grid-template-columns: 98px minmax(190px, 1.1fr) 92px minmax(160px, 1fr); }
+  .case-mid-grid { grid-template-columns: minmax(250px, 1.1fr) minmax(260px, 0.95fr) minmax(230px, 0.85fr); }
 }
 
 /* Small-screen graceful layout */

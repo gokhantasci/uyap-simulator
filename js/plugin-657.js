@@ -1,9 +1,10 @@
-/* 657 Araçları Eklentisi v2.0.0 — G:\uyapData (CEZAWeb) / 657-Uyap-Menu.jar web karşılığı
- * Çevrimdışı 205 adet 2024–2035 2429 SK. resmî tatil (js/tatiller.js). Sıfır PII / sıfır dış istek. */
+/* 657 Araçları Eklentisi v2.2.0 — G:\uyapData (CEZAWeb) / 657-Uyap-Menu.jar web karşılığı
+ * Çevrimdışı 205 adet 2024–2035 resmî tatil + resmî tebligat tarifesi + dosya bazlı not/hatırlatma. */
 (function (window) {
   'use strict';
 
-  const VERSION = '2.0.0';
+  const VERSION = '2.2.0';
+  const STORE_KEY = 'uyap_657_store_v1';
   const DAYS_TR = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   const SURE_ROWS = [
     ['Ceza — İstinaf başvurusu', '2 Hafta', '5271 sayılı CMK m. 273', '7499 SK. sonrası tebliğ/tefhimden itibaren'],
@@ -400,10 +401,195 @@
     });
   }
 
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            reminders: parsed.reminders || {},
+            notes: parsed.notes || {}
+          };
+        }
+      }
+    } catch (_) {}
+    return { reminders: {}, notes: {} };
+  }
+
+  function saveStore(st) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+
+  function normalizeCaseNo(caseNo) {
+    return String(caseNo || '').trim().replace(/\s+/g, '');
+  }
+
+  function getTariffCategory(gonderiTipi) {
+    const u = String(gonderiTipi || '').toLocaleUpperCase('tr-TR');
+    if (u.includes('E-TEBL') || u.includes('ETEBL') || u.includes('UETS') || u.includes('ELEKTRON')) return 'etebligat';
+    if (u.includes('KEP')) return 'kep';
+    if (u.includes('E-YAZ') || u.includes('EYAZ')) return 'eyazisma';
+    return 'posta';
+  }
+
+  function getTariffVersion() {
+    return (window.UYAP_TEBLIGAT_TARIFE && window.UYAP_TEBLIGAT_TARIFE.surum) || 'bilinmiyor';
+  }
+
+  function getTariffUnitFee(dateInput, gonderiTipi) {
+    const iso = parseIso(dateInput) ? dateInput : trDateToIso(dateInput);
+    const tbl = window.UYAP_TEBLIGAT_TARIFE && window.UYAP_TEBLIGAT_TARIFE.tablolar;
+    if (!iso || !tbl) return 0;
+    const cat = getTariffCategory(gonderiTipi);
+    const rows = tbl[cat] || [];
+    for (const r of rows) {
+      if (iso >= r.baslangic && (!r.bitis || iso <= r.bitis)) return Number(r.tutar);
+    }
+    if (rows.length && iso >= rows[0].baslangic) return Number(rows[0].tutar);
+    return rows.length ? Number(rows[rows.length - 1].tutar) : 0;
+  }
+
+  function formatCountdown(isoDate, todayIso) {
+    const target = parseIso(isoDate);
+    if (!target) return '';
+    const today = parseIso(todayIso) || (() => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; })();
+    const diff = Math.round((target.getTime() - today.getTime()) / 86400000);
+    const fmt = fmtDots(target);
+    if (diff === 0) return { diff, text: `${fmt} tarihinde kesinleşme/işlem (BUGÜN son gün)`, cls: 'is-today' };
+    if (diff > 0) return { diff, text: `${fmt} tarihinde kesinleşme/işlem (${diff} gün kaldı)`, cls: 'is-future' };
+    return { diff, text: `${fmt} tarihinde kesinleşme/işlem (${Math.abs(diff)} gün geçti)`, cls: 'is-overdue' };
+  }
+
+  /**
+   * Aynı dosya numarası için birden fazla hatırlatma gelirse zorla=true olmadıkça
+   * en güncel (en ileri) kesinleşme/işlem tarihi korunur.
+   */
+  function saveReminder(caseNo, payload, zorla = false) {
+    const key = normalizeCaseNo(caseNo);
+    if (!key || !payload || !parseIso(payload.kesinIso)) return { updated: false, active: null };
+    const st = loadStore();
+    const prev = st.reminders[key];
+    if (!zorla && prev && payload.kesinIso < prev.kesinIso) {
+      return { updated: false, active: prev };
+    }
+    const rec = {
+      dosyaNo: key,
+      kesinIso: payload.kesinIso,
+      sonIslemIso: payload.sonIslemIso || payload.kesinIso,
+      tebligIso: payload.tebligIso || payload.kesinIso,
+      uets: Boolean(payload.uets),
+      kaynak: String(payload.kaynak || ''),
+      guncelleme: new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })
+    };
+    st.reminders[key] = rec;
+    saveStore(st);
+    return { updated: true, active: rec };
+  }
+
+  function getReminder(caseNo) {
+    const st = loadStore();
+    return st.reminders[normalizeCaseNo(caseNo)] || null;
+  }
+
+  function getAllReminders() {
+    const st = loadStore();
+    return Object.values(st.reminders).sort((a, b) => (a.kesinIso < b.kesinIso ? 1 : -1));
+  }
+
+  function deleteReminder(caseNo) {
+    const st = loadStore();
+    const key = normalizeCaseNo(caseNo);
+    if (st.reminders[key]) {
+      delete st.reminders[key];
+      saveStore(st);
+    }
+  }
+
+  function getNote(caseNo) {
+    const st = loadStore();
+    return st.notes[normalizeCaseNo(caseNo)] || { text: '', updatedAt: '' };
+  }
+
+  function setNote(caseNo, text) {
+    const st = loadStore();
+    const key = normalizeCaseNo(caseNo);
+    if (!key) return { text: '', updatedAt: '' };
+    const clean = String(text || '');
+    if (!clean.trim()) {
+      delete st.notes[key];
+      saveStore(st);
+      return { text: '', updatedAt: '' };
+    }
+    const rec = {
+      text: clean,
+      updatedAt: new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })
+    };
+    st.notes[key] = rec;
+    saveStore(st);
+    return rec;
+  }
+
+  function openRemindersDialog() {
+    const draw = () => {
+      const list = getAllReminders();
+      showPluginModal({
+        title: `657 Dosya Hatırlatmaları & Notlar (${list.length} dosya)`,
+        bodyHtml: `
+          <p style="margin:0 0 8px;font-size:11px;color:#334155">PTT sorgusundan otomatik eklenen hatırlatmalarda aynı dosya numarası için <strong>en güncel (en ileri)</strong> kesinleşme/işlem tarihi korunur.</p>
+          <div class="table-scroll" style="max-height:48vh">
+            <table class="uyap-table" style="min-width:650px">
+              <thead><tr><th>Dosya No</th><th>Kesinleşme / İşlem</th><th>Kalan / Geçen</th><th>Tür</th><th>Kaynak</th><th>Not Özeti</th><th>İşlem</th></tr></thead>
+              <tbody>
+                ${list.length ? list.map(r => {
+                  const cd = formatCountdown(r.kesinIso);
+                  const note = getNote(r.dosyaNo).text.replace(/\s+/g, ' ').trim();
+                  const shortNote = note.length > 36 ? note.slice(0, 36) + '…' : note;
+                  return `<tr>
+                    <td class="cell-bold">${esc(r.dosyaNo)}</td>
+                    <td>${esc(fmtDots(parseIso(r.kesinIso)))}</td>
+                    <td class="${cd.cls === 'is-overdue' ? 'cell-red' : cd.cls === 'is-future' ? 'cell-green' : ''}">${esc(cd.text.replace(/^.*?\(/, '').replace(/\)$/, ''))}</td>
+                    <td>${r.uets ? 'UETS' : 'Posta'}</td>
+                    <td>${esc(r.kaynak)}</td>
+                    <td>${esc(shortNote || '—')}</td>
+                    <td><button type="button" class="uyap-btn k657-mini" data-del-rem="${esc(r.dosyaNo)}">Sil</button></td>
+                  </tr>`;
+                }).join('') : '<tr><td colspan="7" style="text-align:center;padding:16px;color:#64748b">Henüz hatırlatma yok. PTT ekranında <strong>PTT den Sorgula</strong> düğmesine basarak otomatik oluşturabilirsiniz.</td></tr>'}
+              </tbody>
+            </table>
+          </div>`,
+        buttons: [
+          { label: 'Kesinleşme Hesaplayıcı', cls: 'uyap-btn uyap-btn-primary', onClick: () => openKesinlesmeDialog() },
+          { label: 'Kapat', cls: 'uyap-btn' }
+        ],
+        onMount: (_dlg, body) => {
+          body.querySelectorAll('[data-del-rem]').forEach(btn => btn.addEventListener('click', () => {
+            deleteReminder(btn.dataset.delRem);
+            draw();
+          }));
+        }
+      });
+    };
+    draw();
+  }
+
   window.UyapPlugin657 = {
     VERSION,
     calculate,
     trDateToIso,
+    parseIso,
+    fmtDots,
+    getTariffVersion,
+    getTariffCategory,
+    getTariffUnitFee,
+    formatCountdown,
+    saveReminder,
+    getReminder,
+    getAllReminders,
+    deleteReminder,
+    getNote,
+    setNote,
+    openRemindersDialog,
     openKesinlesmeDialog,
     openSureTablosuDialog,
     openEklentiHaritasiDialog

@@ -42,6 +42,8 @@
       pttStatusFilter: 'ALL',
       pttBarcodeSearch: '',
       pttQueriedIds: [],
+      pttSelectedIds: [],
+      pttCostDateByCase: {},
       questsDone: {},
       theme: 'classic',
       largeFont: false,
@@ -1001,6 +1003,32 @@
             <div class="gauge-title">Toplam Hedef Süre Bilgisi</div>
             <div class="gauge-body">${buildGaugeSvg(c)}</div>
           </div>
+          ${(() => {
+            const P = window.UyapPlugin657;
+            const rem = P?.getReminder(c.id);
+            const fallbackIso = rem ? rem.kesinIso : P?.trDateToIso(c.parties?.[0]?.kesinlesmeTarihi || '');
+            const cd = fallbackIso && P ? P.formatCountdown(fallbackIso) : null;
+            const noteRec = P?.getNote(c.id) || { text: '', updatedAt: '' };
+            const bannerText = cd
+              ? (rem ? cd.text : `${cd.text} · dosya özeti`)
+              : 'Henüz hatırlatma yok — PTT ekranında sorgu yapınca otomatik hesaplanır';
+            const bannerCls = cd ? cd.cls : '';
+            return `<aside class="dosya-note-pane" aria-label="657 Dosya Notları ve Hatırlatma">
+              <div class="dosya-note-title">
+                <span>657 Dosya Notları &amp; Hatırlatma (${esc(c.id)})</span>
+                <button type="button" class="uyap-btn k657-mini" id="cd-note-calc" title="Kesinleşme Hesaplayıcı">Hesapla</button>
+              </div>
+              <div class="dosya-note-banner ${bannerCls}" id="cd-note-banner">${esc(bannerText)}</div>
+              <textarea class="uyap-textarea dosya-note-textarea" id="cd-note-text" placeholder="Bu dosyaya özel notlarınızı buraya yazın (tarayıcıda dosya bazlı saklanır)...">${esc(noteRec.text)}</textarea>
+              <div class="dosya-note-foot">
+                <span class="dosya-note-meta" id="cd-note-meta">${noteRec.updatedAt ? `Kayıt: ${esc(noteRec.updatedAt)}` : 'Dosya bazında yerel kayıt'}</span>
+                <div style="display:flex;gap:4px">
+                  <button type="button" class="uyap-btn k657-mini" id="cd-note-all">Hatırlatmalar</button>
+                  <button type="button" class="uyap-btn uyap-btn-primary k657-mini" id="cd-note-save">Notu Kaydet</button>
+                </div>
+              </div>
+            </aside>`;
+          })()}
         </div>
 
         <div class="splitter-dots" aria-hidden="true">•••••••• ▲ ▽ ••••••••</div>
@@ -1086,6 +1114,17 @@
     $('#cd-f-cezaevi', panel).addEventListener('click', () => openDialog({ title: 'Kişi Cezaevi Bilgileri (Sentetik)', bodyHtml: `<p>${c.statu.includes('Tutuklu') ? '<strong>Durum:</strong> Örnek İl 1 Nolu Kapalı Ceza İnfaz Kurumu (Sentetik tutuklu kaydı).' : 'Bu dosyada cezaevi kaydı bulunmamaktadır.'}</p>` }));
     $('#cd-f-diger', panel).addEventListener('click', () => openDialog({ title: `Diğer Dosya Bilgileri — ${c.id}`, bodyHtml: `<p><strong>Dosya Türü:</strong> ${esc(c.tur)}</p><p><strong>C.B.S No:</strong> ${esc(c.cbsYil)}/${esc(c.cbsNo)}</p><p><strong>Hedef Süre:</strong> ${esc(c.gecenGun)} / ${esc(c.hedefGun)} gün</p>`, closedby: 'any' }));
     $('#cd-f-kapat', panel).addEventListener('click', () => closeTab('dosya_detay'));
+    const saveDosyaNote = (silent = false) => {
+      const rec = window.UyapPlugin657?.setNote(c.id, $('#cd-note-text', panel).value);
+      $('#cd-note-meta', panel).textContent = rec && rec.updatedAt ? `Kayıt: ${rec.updatedAt}` : 'Not temizlendi';
+      if (!silent) toast(`${c.id} dosya notu kaydedildi.`);
+    };
+    $('#cd-note-save', panel)?.addEventListener('click', () => saveDosyaNote(false));
+    $('#cd-note-text', panel)?.addEventListener('blur', () => saveDosyaNote(true));
+    $('#cd-note-all', panel)?.addEventListener('click', () => window.UyapPlugin657?.openRemindersDialog());
+    $('#cd-note-calc', panel)?.addEventListener('click', () => window.UyapPlugin657?.openKesinlesmeDialog(
+      { dateIso: c.kararTarihi || c.acilisTarihi }, `${c.id} · Karar/Açılış`
+    ));
   }
 
   function showDocModal(c, docId) {
@@ -1135,11 +1174,33 @@
   }
 
   function renderPtt(panel) {
+    const P = window.UyapPlugin657;
+    if (!Array.isArray(state.pttSelectedIds)) state.pttSelectedIds = [];
+    if (!state.pttCostDateByCase || typeof state.pttCostDateByCase !== 'object') state.pttCostDateByCase = {};
     const c = getCase(state.pttCaseFilter === 'ALL' ? state.activeCaseId : state.pttCaseFilter);
     const rows = filteredPttRows();
     const sel = rows.find(r => r.id === state.selectedPttId) || rows[0] || null;
     if (sel) state.selectedPttId = sel.id;
-    const totalTutar = rows.reduce((s, r) => s + Number(r.tutar || 0), 0);
+
+    // Gerçek tebligat tarifesi (tebligat-ucretleri.json 2026-12-04) — UYAP 300 TL sabit değeriyle kıyasla!
+    const defaultCostIso = P?.trDateToIso(c.kararTarihi || c.acilisTarihi) || '2026-01-01';
+    const costDateIso = state.pttCostDateByCase[c.id] || defaultCostIso;
+    const acilisIso = P?.trDateToIso(c.acilisTarihi) || '';
+    let realTotal = 0, uyapTotal = 0, kararSum = 0, kararCnt = 0, acilisSum = 0, acilisCnt = 0, selSum = 0, selCnt = 0;
+    const rowMeta = rows.map(r => {
+      const iso = P?.trDateToIso(r.tarih) || '';
+      const realFee = P ? P.getTariffUnitFee(iso, r.gonderiTipi) : Number(r.tutar || 0);
+      const uyapFee = Number(r.tutar || 0);
+      const checked = state.pttSelectedIds.includes(r.id);
+      realTotal += realFee;
+      uyapTotal += uyapFee;
+      if (iso && costDateIso && iso >= costDateIso) { kararSum += realFee; kararCnt++; }
+      if (iso && acilisIso && iso >= acilisIso) { acilisSum += realFee; acilisCnt++; }
+      if (checked) { selSum += realFee; selCnt++; }
+      return { r, realFee, uyapFee, checked, differs: Math.abs(realFee - uyapFee) >= 0.01 };
+    });
+    const feeDiff = uyapTotal - realTotal;
+    const allChecked = rows.length > 0 && rowMeta.every(m => m.checked);
 
     panel.innerHTML = `<div class="ws-panel-inner">
       ${bannerHtml('ptt')}
@@ -1195,32 +1256,48 @@
           </div>
         </fieldset>
 
+        <div class="ptt-cost-strip" id="ptt-cost-strip" role="region" aria-label="Toplam Tebliğ Masrafları">
+          <strong class="pc-title">Toplam Tebliğ Masrafları (Tarife ${esc(P?.getTariffVersion() || '')})</strong>
+          <label for="ptt-cost-date" style="display:inline-flex;align-items:center;gap:4px">
+            Karar/Baz Tarihi:
+            <input type="date" id="ptt-cost-date" class="uyap-input" value="${esc(costDateIso)}">
+          </label>
+          <span class="ptt-cost-chip">Seçili Tarih Sonrası: <span class="pc-blue" id="ptt-cost-karar">${fmtMoney(kararSum)}</span> (${kararCnt})</span>
+          <span class="ptt-cost-chip">Açılış Sonrası (${esc(c.acilisTarihi)}): <strong id="ptt-cost-acilis">${fmtMoney(acilisSum)}</strong> (${acilisCnt})</span>
+          <span class="ptt-cost-chip">İşaretlenenler: <span class="pc-green" id="ptt-cost-selected">${fmtMoney(selSum)}</span> (<span id="ptt-cost-sel-cnt">${selCnt}</span>)</span>
+          ${Math.abs(feeDiff) >= 0.01 ? `<span class="ptt-cost-chip"><span class="pc-red">UYAP Görünen ${fmtMoney(uyapTotal)} ≠ Gerçek ${fmtMoney(realTotal)} (${fmtMoney(feeDiff)} fark)</span></span>` : ''}
+        </div>
+
         <div class="table-scroll" role="region" aria-label="PTT Tebligat Kayıtları" tabindex="0" style="min-height:130px;max-height:220px">
           <table class="uyap-table ptt-table" id="ptt-table">
             <caption class="sr-only">PTT Tebligat Listesi</caption>
             <thead>
               <tr>
+                <th class="cell-center"><input type="checkbox" id="ptt-chk-all" aria-label="Tümünü seç"${allChecked ? ' checked' : ''}></th>
                 <th>#</th><th>Dosya<br>No</th><th>Tebligat<br>Yapılan Kişi</th><th>Gönderi<br>Tipi</th><th>Tebligat<br>Türü</th><th>Tebligat<br>Tipi</th>
                 <th class="col-addr">Tebligat<br>Adresi</th><th>Tebligat<br>Sonucu</th><th>Barkod<br>No</th><th>İlişkili<br>Barkod</th>
-                <th class="cell-num">Tebligat<br>Tutarı</th><th>Oluşturma<br>Tarihi</th><th>Tebliğ Edilen<br>Evrak</th><th class="col-unit">Oluşturan<br>Birim Adı</th>
+                <th class="cell-num">Tarife<br>(Gerçek)</th><th class="cell-num">UYAP<br>Tutarı</th><th>Oluşturma<br>Tarihi</th><th>Tebliğ Edilen<br>Evrak</th><th class="col-unit">Oluşturan<br>Birim Adı</th>
               </tr>
             </thead>
             <tbody>
-              ${rows.length ? rows.map((r, i) => `
-                <tr data-tid="${esc(r.id)}" class="${sel && sel.id === r.id ? 'is-selected' : ''}">
-                  <td>${i + 1}</td><td>${esc(r.dosyaNo)}</td><td>${esc(r.kisi)}</td><td>${esc(r.gonderiTipi)}</td>
-                  <td>${esc(r.tebligatTuru)}</td><td>${esc(r.tebligatTipi)}</td><td class="col-addr">${esc(r.adres)}</td>
-                  <td class="${r.sonuc === 'İade' ? 'cell-red' : r.sonuc === 'Tebliğ Edildi' ? 'cell-green' : ''}">${esc(r.sonuc)}</td>
-                  <td class="cell-bold">${esc(r.barkod)}</td><td>${esc(r.iliskili)}</td>
-                  <td class="cell-num">${fmtMoney(r.tutar)}</td><td>${esc(r.tarih)}</td><td>${esc(r.evrakTuru)}</td><td class="col-unit">${esc(r.birim)}</td>
-                </tr>`).join('') : '<tr><td colspan="14" style="text-align:center;padding:16px;color:#6b7280">Kriterlere uygun tebligat kaydı bulunamadı.</td></tr>'}
+              ${rowMeta.length ? rowMeta.map((m, i) => `
+                <tr data-tid="${esc(m.r.id)}" class="${sel && sel.id === m.r.id ? 'is-selected' : ''}">
+                  <td class="cell-center"><input type="checkbox" class="ptt-row-chk" data-chk-id="${esc(m.r.id)}" aria-label="${esc(m.r.barkod)} seç"${m.checked ? ' checked' : ''}></td>
+                  <td>${i + 1}</td><td>${esc(m.r.dosyaNo)}</td><td>${esc(m.r.kisi)}</td><td>${esc(m.r.gonderiTipi)}</td>
+                  <td>${esc(m.r.tebligatTuru)}</td><td>${esc(m.r.tebligatTipi)}</td><td class="col-addr">${esc(m.r.adres)}</td>
+                  <td class="${m.r.sonuc === 'İade' ? 'cell-red' : m.r.sonuc === 'Tebliğ Edildi' ? 'cell-green' : ''}">${esc(m.r.sonuc)}</td>
+                  <td class="cell-bold">${esc(m.r.barkod)}</td><td>${esc(m.r.iliskili)}</td>
+                  <td class="cell-num uyap-real-fee">${fmtMoney(m.realFee)}</td>
+                  <td class="cell-num${m.differs ? ' uyap-old-fee' : ''}">${fmtMoney(m.uyapFee)}</td>
+                  <td>${esc(m.r.tarih)}</td><td>${esc(m.r.evrakTuru)}</td><td class="col-unit">${esc(m.r.birim)}</td>
+                </tr>`).join('') : '<tr><td colspan="16" style="text-align:center;padding:16px;color:#6b7280">Kriterlere uygun tebligat kaydı bulunamadı.</td></tr>'}
             </tbody>
           </table>
         </div>
 
         <div class="ptt-summary-row">
           <strong>Taraf Tebligat Bilgileri :</strong>
-          <div class="ptt-total"><span class="red">Tebligat Tutar Toplamı:</span> <strong>${fmtMoney(totalTutar)}</strong></div>
+          <div class="ptt-total"><span class="pc-green" style="color:#166534;font-weight:700">Gerçek Tarife Toplamı:</span> <strong id="ptt-real-total">${fmtMoney(realTotal)}</strong>${Math.abs(feeDiff) >= 0.01 ? ` &nbsp;|&nbsp; <span class="red">UYAP Görünen:</span> <s class="uyap-old-fee">${fmtMoney(uyapTotal)}</s>` : ''}</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap">
             <button type="button" class="uyap-btn uyap-btn-primary" id="ptt-btn-live">PTT den Sorgula</button>
             <button type="button" class="uyap-btn" id="ptt-btn-657" style="color:#1d4ed8;font-weight:700">657 Kesinleşme Hesapla</button>
@@ -1253,14 +1330,68 @@
     $('#ptt-status-sel', panel).addEventListener('change', (e) => { state.pttStatusFilter = e.target.value; saveState(); renderPanel('ptt'); });
     $('#ptt-btn-sorgula', panel).addEventListener('click', () => { state.pttBarcodeSearch = $('#ptt-barkod', panel).value.trim(); saveState(); renderPanel('ptt'); toast('Tebligat sorgulaması tamamlandı.'); });
     $('#ptt-barkod', panel).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#ptt-btn-sorgula', panel).click(); });
+    $('#ptt-cost-date', panel).addEventListener('change', (e) => {
+      state.pttCostDateByCase[c.id] = e.target.value;
+      saveState();
+      renderPanel('ptt');
+    });
+    $('#ptt-chk-all', panel).addEventListener('change', (e) => {
+      const ids = rows.map(r => r.id);
+      if (e.target.checked) {
+        state.pttSelectedIds = Array.from(new Set([...state.pttSelectedIds, ...ids]));
+      } else {
+        state.pttSelectedIds = state.pttSelectedIds.filter(id => !ids.includes(id));
+      }
+      saveState();
+      renderPanel('ptt');
+    });
+    $$('.ptt-row-chk', panel).forEach(chk => {
+      chk.addEventListener('click', (e) => e.stopPropagation());
+      chk.addEventListener('change', () => {
+        const id = chk.dataset.chkId;
+        if (chk.checked) {
+          if (!state.pttSelectedIds.includes(id)) state.pttSelectedIds.push(id);
+        } else {
+          state.pttSelectedIds = state.pttSelectedIds.filter(x => x !== id);
+        }
+        saveState();
+        renderPanel('ptt');
+      });
+    });
     $$('#ptt-table tbody tr[data-tid]', panel).forEach(tr => tr.addEventListener('click', () => { state.selectedPttId = tr.dataset.tid; renderPanel('ptt'); }));
     $('#ptt-btn-live', panel).addEventListener('click', () => {
       if (!sel) { toast('Lütfen önce bir tebligat satırı seçin.'); return; }
       if (!state.pttQueriedIds.includes(sel.id)) state.pttQueriedIds.push(sel.id);
       saveState();
+
+      // Otomatik tebliğ tarihi çıkarımı → Kesinleşme hesabı → En güncel hatırlatma kaydı
+      let msgExtra = '';
+      if (P) {
+        const isUets = sel.gonderiTipi === 'E-TEBLİGAT';
+        const hitMove = (sel.hareketler || []).find(h => /tebliğ edildi|muhtara teslim/i.test(h.aciklama)) || null;
+        const baseIso = isUets
+          ? P.trDateToIso(sel.tarih)
+          : (hitMove ? P.trDateToIso(hitMove.tarih) : P.trDateToIso(sel.tarih));
+        if (baseIso) {
+          const res = P.calculate({ dateIso: baseIso, count: 2, unit: 'hafta', rejim: 'ceza', uets: isUets, adliIslesin: false });
+          if (res) {
+            const saved = P.saveReminder(sel.caseId, {
+              kesinIso: res.kesinIso,
+              sonIslemIso: res.sonIso,
+              tebligIso: res.tebligIso,
+              uets: isUets,
+              kaynak: `PTT ${sel.barkod} (${sel.evrakTuru})`
+            }, false);
+            msgExtra = saved.updated
+              ? ` · Hatırlatma kaydedildi: ${sel.caseId} → ${res.kesinFmt}`
+              : ` · Daha güncel hatırlatma korundu: ${sel.caseId} → ${P.fmtDots(P.parseIso(saved.active.kesinIso))}`;
+          }
+        }
+      }
       renderPanel('ptt');
+      if (state.openTabs.includes('dosya_detay')) renderPanel('dosya_detay');
       completeQuest('q-ptt', 'PTT Barkod Sorgulama');
-      toast(`PTT hareket sorgusu getirildi (sentetik): ${sel.barkod}`);
+      toast(`PTT hareket sorgusu getirildi (sentetik): ${sel.barkod}${msgExtra}`);
     });
     $('#ptt-btn-657', panel).addEventListener('click', () => {
       if (!sel) { window.UyapPlugin657?.openKesinlesmeDialog(); return; }
@@ -1421,7 +1552,7 @@
             <label for="ty-party">Muhatap Taraf</label>
             <select id="ty-party" class="uyap-select"></select>
             <label for="ty-kind">Gönderi Tipi</label>
-            <select id="ty-kind" class="uyap-select"><option value="NORMAL">NORMAL — Kapalı Tebligat (300,00 TL)</option><option value="E-TEBLİGAT">E-TEBLİGAT — UETS (15,00 TL)</option></select>
+            <select id="ty-kind" class="uyap-select"><option value="NORMAL">NORMAL — Kapalı Tebligat (Tarife: 300,00 TL)</option><option value="E-TEBLİGAT">E-TEBLİGAT — UETS (Tarife: 20,00 TL)</option></select>
             <label for="ty-evrak">Tebliğ Edilen Evrak</label>
             <select id="ty-evrak" class="uyap-select"><option>Gerekçeli Karar</option><option>İddianame-Genel Karar/Müzekkere</option><option>Duruşma Zaptı</option><option>Bilirkişi Raporu</option></select>
           </div>
@@ -1441,8 +1572,8 @@
       const kind = $('#ty-kind', panel).value;
       const seq = 4000000000000 + state.nextSeq++ * 7;
       const barkod = kind === 'E-TEBLİGAT' ? `UETS000${state.nextSeq}` : String(seq);
-      const tutar = kind === 'E-TEBLİGAT' ? 15.0 : 300.0;
       const today = $('#hdr-clock').textContent.split(' ')[0];
+      const tutar = window.UyapPlugin657 ? window.UyapPlugin657.getTariffUnitFee(today, kind) : (kind === 'E-TEBLİGAT' ? 20.0 : 300.0);
       state.pttRecords.unshift({
         id: `t-u-${state.nextSeq}`, caseId: c.id, dosyaNo: c.id,
         kisi: `${pt.sifat.toLocaleUpperCase('tr-TR')} ${pt.ad}`,
@@ -1671,6 +1802,7 @@
         openDialog({ title: 'Hakkında — UYAP Simülatörü v1.0', bodyHtml: '<p><strong>657.com.tr UYAP Masaüstü Eğitim Simülatörü</strong></p><p>Bu proje adliye personeli, avukat adayları ve GYS hazırlık öğrencilerinin UYAP ekranlarını risksiz bir ortamda tanıması amacıyla oluşturulmuştur. İçerdiği tüm veri <strong>%100 sentetiktir</strong>.</p>', closedby: 'any' });
         break;
       case 'action:plugin_kesinlesme': window.UyapPlugin657?.openKesinlesmeDialog(); break;
+      case 'action:plugin_hatirlatmalar': window.UyapPlugin657?.openRemindersDialog(); break;
       case 'action:plugin_sureler': window.UyapPlugin657?.openSureTablosuDialog(); break;
       case 'action:plugin_harita': window.UyapPlugin657?.openEklentiHaritasiDialog(); break;
       case 'action:reset_demo':
