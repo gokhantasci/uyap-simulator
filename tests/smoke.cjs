@@ -1,0 +1,168 @@
+// Zero-PII & Full Interactive Playwright Verification for uyap.657.com.tr simulator
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+// Locate Playwright from existing workspace install
+let pw;
+for (const p of [
+  'playwright',
+  'playwright-core',
+  'D:/Yazılım/uyap-kelime-islemci/node_modules/playwright-core',
+  'D:/Yazılım/uyap-kelime-islemci/node_modules/playwright',
+  'D:/Yazılım/kicks/kicks/node_modules/playwright'
+]) {
+  try { pw = require(p); break; } catch (_) {}
+}
+if (!pw) { console.error('PLAYWRIGHT_NOT_FOUND'); process.exit(2); }
+
+const ROOT = path.resolve(__dirname, '..');
+const SHOT_DIR = process.argv[2] || path.join(ROOT, 'tests', 'shots');
+fs.mkdirSync(SHOT_DIR, { recursive: true });
+
+// 1. Strict Zero-PII check (NONE of the real names/codes/addresses/barcodes from screenshots may exist!)
+const FORBIDDEN = [
+  'GÖKHAN TAŞÇI', 'AB139329', '1007091', 'KERİM BOZKURT', 'Sakarya 1. Asliye',
+  'TALATPAŞA', 'DAMLAPINAR', '4007462382138', '4007444685899', '4007398199206',
+  'ARZU ALŞAN', 'HARUN KIRTAY', 'NİHAL ÇOPAN', 'ERHAN DURSUN', 'HÜLYA SERT',
+  'EREN ALBAYRAK', 'ALİ TALİP', 'EYÜP BALTA', 'HANDENUR BOYRAZ', 'ŞÜKRÜYILMAZ',
+  'Hendek Ceza', '2026/1473/113968'
+];
+for (const rel of ['index.html', 'styles.css', 'js/data.js', 'js/app.js']) {
+  const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8').toLocaleUpperCase('tr-TR');
+  for (const term of FORBIDDEN) {
+    assert.ok(!txt.includes(term.toLocaleUpperCase('tr-TR')), `ZERO-PII violation in ${rel}: "${term}"`);
+  }
+}
+console.log('ZERO_PII_STATIC_CHECK=PASS');
+
+// 2. Tiny static server
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  const u = (req.url || '/').split('?')[0];
+  const fp = path.join(ROOT, u === '/' ? 'index.html' : u);
+  if (!fp.startsWith(ROOT) || !fs.existsSync(fp)) { res.writeHead(404); res.end('404'); return; }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' });
+  fs.createReadStream(fp).pipe(res);
+});
+
+(async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const baseUrl = `http://127.0.0.1:${port}/`;
+  const browser = await pw.chromium.launch({ headless: true, channel: 'msedge' })
+    .catch(() => pw.chromium.launch({ headless: true, channel: 'chrome' }))
+    .catch(() => pw.chromium.launch({ headless: true }));
+  const errors = [];
+
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#is-list-table tbody tr');
+
+    // Screenshot 1: İş Listesi
+    await page.screenshot({ path: path.join(SHOT_DIR, 'sim_01_is_listesi.png') });
+    assert.equal(await page.locator('#uyap-menubar > button.mb-trigger').count(), 17, '17 top-level menus expected');
+
+    // Sort test
+    await page.locator('#is-list-table thead button[command="--sort"]').first().click();
+    assert.equal(await page.locator('#is-list-table thead th').nth(3).getAttribute('aria-sort'), 'ascending');
+    await page.locator('#is-list-table thead button[command="--sort"]').first().click();
+    assert.equal(await page.locator('#is-list-table thead th').nth(3).getAttribute('aria-sort'), 'descending');
+
+    // Screenshot 2: Gelen/Giden Evrak menu open
+    await page.locator('#mb-trig-evrak').click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(SHOT_DIR, 'sim_02_menu_open.png') });
+    await page.keyboard.press('Escape');
+
+    // Menu Search test
+    await page.fill('#menu-search-input', 'Kesinleşme');
+    await page.waitForSelector('#menu-search-results .ms-row');
+    await page.keyboard.press('Escape');
+
+    // Quest 1: Approve work item
+    await page.click('#is-act-approve');
+    assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('1/5'), 'Quest 1 should complete');
+    // Dismiss toast before static layout shots so we also verify clean view; keep one shot with toast hidden
+    await page.locator('#uyap-toast').click().catch(() => {});
+
+    // Screenshot 3: Ayrıntılı Ceza Dosya Bilgileri + Donut + Gerekçeli Karar
+    await page.click('#tab-btn-dosya_detay');
+    await page.waitForSelector('.gauge-svg-wrap svg');
+    // Verify no right-fieldset overlap & no page overflow at 1440px
+    const layoutCd = await page.evaluate(() => {
+      const kyb = document.querySelector('.form-kyb-row');
+      const acilis = document.querySelector('.form-span-3');
+      const kr = kyb.getBoundingClientRect(), ar = acilis.getBoundingClientRect();
+      return {
+        pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        acilisOverlap: ar.bottom > kr.top + 1
+      };
+    });
+    assert.equal(layoutCd.pageOverflow, false, 'No horizontal page overflow on dosya_detay');
+    assert.equal(layoutCd.acilisOverlap, false, 'Açılış Türü must not overlap KYB row');
+    await page.screenshot({ path: path.join(SHOT_DIR, 'sim_03_dosya_detay.png') });
+    await page.click('#cd-btn-gerekceli');
+    await page.waitForSelector('dialog#uyap-dialog[open]');
+    assert.ok((await page.locator('#uyap-dialog-body').textContent()).includes('GEREKÇELİ KARAR'));
+    await page.keyboard.press('Escape');
+    assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('2/5'), 'Quest 2 should complete');
+
+    // Screenshot 4: PTT den Tebligat/Gönderi Sorgulama + live tracking
+    await page.click('#tab-btn-ptt');
+    await page.waitForSelector('#ptt-table tbody tr');
+    assert.ok((await page.locator('.ptt-total').textContent()).includes('900,00 TL'), 'Initial 2026/1 total should be 900,00 TL');
+    await page.click('#ptt-btn-live');
+    await page.waitForTimeout(100);
+    assert.ok((await page.locator('.ptt-track-box').textContent()).includes('Muhataba / Bizzat Tebliğ Edildi'));
+    const pttOverflow = await page.evaluate(() => {
+      const wrap = document.querySelector('#ptt-table').closest('.table-scroll');
+      return { scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, tableW: document.querySelector('#ptt-table').scrollWidth };
+    });
+    assert.ok(pttOverflow.scrollW <= pttOverflow.clientW + 4, `PTT table clipped at 1440px: ${JSON.stringify(pttOverflow)}`);
+    await page.screenshot({ path: path.join(SHOT_DIR, 'sim_04_ptt.png') });
+    assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('3/5'), 'Quest 3 should complete');
+
+    // Quest 4: Create new tebligat -> total rises 900 -> 1.200,00 TL
+    await page.click('#ptt-btn-new');
+    await page.waitForSelector('#ty-create');
+    await page.click('#ty-create');
+    await page.waitForSelector('#ptt-table tbody tr');
+    assert.ok((await page.locator('.ptt-total').textContent()).includes('1.200,00 TL'), 'After new NORMAL tebligat total should be 1.200,00 TL');
+    assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('4/5'), 'Quest 4 should complete');
+
+    // Quest 5: Create outgoing doc -> added to İş Listesi Onaya Gelecekler
+    await page.click('#mb-trig-evrak');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(80);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(80);
+    await page.locator('#mb-pop-evrak button.mb-item', { hasText: 'Giden Evrak Oluşturma' }).click();
+    await page.waitForSelector('#eo-send');
+    await page.click('#eo-send');
+    await page.waitForSelector('#is-list-table tbody tr');
+    assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('5/5'), 'Quest 5 should complete (5/5!)');
+
+    // Persistence check across reload
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#quest-progress-badge');
+    assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('5/5'), 'Quests must persist in localStorage');
+
+    // Mobile check (390x844)
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(SHOT_DIR, 'sim_05_mobile.png') });
+
+    assert.equal(errors.length, 0, 'Console/page errors found:\n' + errors.join('\n'));
+    console.log('ALL_SIMULATOR_TESTS_PASS quests=5/5 errors=0');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch(e => { console.error(e); server.close(); process.exit(1); });

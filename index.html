@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UYAP Simülatörü — [MHKYIM] Eğitim &amp; Deneme Ortamı | 657.com.tr</title>
+  <meta name="description" content="UYAP klasik masaüstü arayüzünün %100 sentetik veriyle çalışan, etkileşimli eğitim ve deneme simülatörü. İş Listesi, Ayrıntılı Ceza Dosya Bilgileri, PTT Tebligat Sorgulama, Giden Evrak, Duruşma ve Eğitim Senaryoları.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23b91c1c'/%3E%3Cpath d='M7 12h10M12 7v10' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
+</head>
+<body>
+  <div class="uyap-window" id="uyap-app">
+    <!-- 1. Classic Window Title Bar -->
+    <header class="win-titlebar">
+      <div class="win-title-left">
+        <svg class="uyap-orb" viewBox="0 0 20 20" aria-hidden="true">
+          <defs>
+            <radialGradient id="orbG" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="45%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </radialGradient>
+          </defs>
+          <circle cx="10" cy="10" r="9" fill="url(#orbG)" stroke="#475569" stroke-width="0.9"/>
+          <path d="M5.2 12.6L10 4.5l4.8 8.1H5.2z" fill="#c02626"/>
+          <circle cx="10" cy="10.4" r="1.5" fill="#fff"/>
+        </svg>
+        <span class="win-title-text" id="win-title-text">
+          UYAP - [MHKYIM] - <span id="hdr-user">ÖRNEK KULLANICI - AB100001</span> - [<span id="hdr-unit">1000001 / Örnek İl 1. Asliye Ceza Mahkemesi</span>] - <time id="hdr-clock">21/12/2026 12:40</time>
+        </span>
+      </div>
+      <div class="win-title-right">
+        <span class="sim-badge" title="Bu ekran gerçek UYAP değildir; tüm kayıtlar %100 sentetik eğitim verisidir.">EĞİTİM SİMÜLATÖRÜ • SENTETİK VERİ</span>
+        <button type="button" class="win-btn" id="btn-quests-top" title="Eğitim Senaryoları (5 Görev)">Görevler <span id="quest-progress-badge">0/5</span></button>
+        <a class="win-btn win-link" href="https://udf.657.com.tr/" target="_blank" rel="noopener" title="UDF Kelime İşlemciyi aç">UDF Editör</a>
+        <a class="win-btn win-link" href="https://657.com.tr/" target="_blank" rel="noopener" title="657.com.tr">657.com.tr</a>
+      </div>
+    </header>
+
+    <!-- 2. Classic 17-Menu Application Menubar + Menu Search -->
+    <div class="menubar-row">
+      <div role="menubar" aria-label="UYAP Ana Menü" id="uyap-menubar" class="uyap-menubar"></div>
+      <div class="menu-search-wrap">
+        <label for="menu-search-input" class="sr-only">Menü Arama</label>
+        <input type="search" id="menu-search-input" class="menu-search-input" placeholder="Menu Arama" autocomplete="off" aria-autocomplete="list" aria-controls="menu-search-results">
+        <button type="button" class="menu-search-btn" id="menu-search-btn" aria-label="Menüde ara" title="Menü Arama (Ctrl+K)">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#4b5563" stroke-width="1.6"/><path d="M10 10l4 4" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div id="menu-search-results" class="menu-search-results" hidden></div>
+      </div>
+    </div>
+
+    <!-- 3. Classic Icon Toolbar + Quick File Search Panel -->
+    <div class="toolbar-row">
+      <div class="icon-toolbar" role="toolbar" aria-label="Hızlı İşlemler" id="icon-toolbar"></div>
+      <div class="quick-search-panel">
+        <button type="button" class="qs-combo-btn" id="btn-quick-case-search" title="Ceza Dosya Arama ekranını aç">
+          <span class="qs-caret" aria-hidden="true">▾</span>
+          <span class="qs-label">Ceza Dosya Arama</span>
+        </button>
+        <div class="qs-recent-row">
+          <label for="recent-case-select" class="sr-only">Son Açılan Dosyalar</label>
+          <select id="recent-case-select" class="qs-select" title="Dosya seçerek Ayrıntılı Ceza Dosya Bilgileri ekranını aç"></select>
+        </div>
+        <div class="tab-nav-arrows">
+          <button type="button" id="tab-scroll-left" class="tab-arrow-btn" aria-label="Sekmeleri sola kaydır" title="Önceki sekmeler">&lt;</button>
+          <button type="button" id="tab-scroll-right" class="tab-arrow-btn" aria-label="Sekmeleri sağa kaydır" title="Sonraki sekmeler">&gt;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Tabbed Workspace -->
+    <main class="workspace-main">
+      <div class="tabstrip-wrap">
+        <div id="workspace-tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Açık UYAP Ekranları" class="workspace-tablist"></div>
+      </div>
+      <div id="workspace-panels" class="workspace-panels"></div>
+    </main>
+
+    <!-- 5. Status Bar -->
+    <footer class="win-statusbar">
+      <span id="status-left">Hazır — Tüm işlemler tarayıcı belleğinde (yerel simülasyon) saklanır.</span>
+      <span class="status-sep" aria-hidden="true">|</span>
+      <span id="status-mid">Rol: Yazı İşleri Müdürü</span>
+      <span class="status-sep" aria-hidden="true">|</span>
+      <span id="status-right">657.com.tr UYAP Simülatörü v1.0</span>
+    </footer>
+  </div>
+
+  <!-- Shared Modal Dialog (native <dialog> per modern-web-guidance) -->
+  <dialog id="uyap-dialog" closedby="closerequest" aria-labelledby="uyap-dialog-title">
+    <div class="dlg-chrome">
+      <div class="dlg-titlebar">
+        <h1 id="uyap-dialog-title" class="dlg-title">Bilgi</h1>
+        <button type="button" class="dlg-close-x" id="uyap-dialog-close-x" aria-label="Kapat" title="Kapat">×</button>
+      </div>
+      <div class="dlg-body" id="uyap-dialog-body"></div>
+      <div class="dlg-footer" id="uyap-dialog-footer"></div>
+    </div>
+  </dialog>
+
+  <!-- Context Menu Popover -->
+  <div id="ctx-menu" class="ctx-menu" popover="auto" role="menu" aria-label="Satır İşlemleri"></div>
+
+  <!-- Live Screen-Reader Status (hidden visually) -->
+  <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+
+  <!-- Toast Notification -->
+  <div id="uyap-toast" class="uyap-toast" hidden role="status"></div>
+
+  <script src="js/data.js?v=1.0.0"></script>
+  <script src="js/app.js?v=1.0.0"></script>
+</body>
+</html>
