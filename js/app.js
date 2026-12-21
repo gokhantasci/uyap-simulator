@@ -239,7 +239,7 @@
       const trig = document.createElement('button');
       trig.type = 'button';
       trig.id = `mb-trig-${m.id}`;
-      trig.className = 'mb-trigger' + (m.red ? ' mb-red' : '');
+      trig.className = 'mb-trigger' + (m.red ? ' mb-red' : '') + (m.plugin ? ' mb-plugin' : '');
       trig.setAttribute('role', 'menuitem');
       trig.setAttribute('aria-haspopup', 'menu');
       trig.setAttribute('aria-expanded', 'false');
@@ -284,12 +284,22 @@
           });
           row.append(btn, sub);
           listWrap.appendChild(row);
+        } else if (it.sep) {
+          const hr = document.createElement('hr');
+          hr.className = 'mb-sep';
+          listWrap.appendChild(hr);
         } else {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'mb-item';
           btn.setAttribute('role', 'menuitem');
           btn.textContent = it.label;
+          if (it.shortcut) {
+            const sc = document.createElement('span');
+            sc.className = 'mb-shortcut';
+            sc.textContent = it.shortcut;
+            btn.appendChild(sc);
+          }
           btn.addEventListener('click', () => { hideAllMenus(); runAction(it.action, it.args); });
           listWrap.appendChild(btn);
           flatSearchItems.push({ path: m.label, label: it.label, action: it.action, args: it.args });
@@ -363,7 +373,7 @@
       { icon: 'help', tip: 'Yardım ve Kısayollar (F1)', action: 'action:help_modal' },
       { icon: 'close', tip: 'Aktif Sekmeyi Kapat', action: 'action:close_active_tab' },
       { sep: true },
-      { icon: 'calc', tip: 'Tebligat / Süre Hesaplayıcı', action: 'tab:kesinlesme' },
+      { icon: 'calc', tip: '657 Kesinleşme Zaman Hesaplayıcı (Ctrl+Alt+K)', action: 'action:plugin_kesinlesme' },
       { icon: 'grid', tip: 'Raporlar / Hedef Süre', action: 'tab:raporlar' },
       { icon: 'calendar', tip: 'Duruşma Listesi', action: 'tab:durusma' },
       { icon: 'bell', tip: 'Geç Kalan İşler / Uyarılar', action: 'tab:is_listesi', args: { folder: 'gec' } },
@@ -1176,6 +1186,7 @@
           <div class="ptt-total"><span class="red">Tebligat Tutar Toplamı:</span> <strong>${fmtMoney(totalTutar)}</strong></div>
           <div style="display:flex;gap:5px;flex-wrap:wrap">
             <button type="button" class="uyap-btn uyap-btn-primary" id="ptt-btn-live">PTT den Sorgula</button>
+            <button type="button" class="uyap-btn" id="ptt-btn-657" style="color:#1d4ed8;font-weight:700">657 Kesinleşme Hesapla</button>
             <button type="button" class="uyap-btn" id="ptt-btn-show">Seçili Tebligat Bilgilerini Göster</button>
             <button type="button" class="uyap-btn" id="ptt-btn-new">+ Yeni Tebligat</button>
           </div>
@@ -1213,6 +1224,13 @@
       renderPanel('ptt');
       completeQuest('q-ptt', 'PTT Barkod Sorgulama');
       toast(`PTT hareket sorgusu getirildi (sentetik): ${sel.barkod}`);
+    });
+    $('#ptt-btn-657', panel).addEventListener('click', () => {
+      if (!sel) { window.UyapPlugin657?.openKesinlesmeDialog(); return; }
+      window.UyapPlugin657?.openKesinlesmeDialog(
+        { dateIso: sel.tarih, uets: sel.gonderiTipi === 'E-TEBLİGAT' },
+        `${sel.dosyaNo} · ${sel.kisi} · ${sel.barkod} (${sel.tarih})`
+      );
     });
     $('#ptt-btn-show', panel).addEventListener('click', () => {
       if (!sel) return;
@@ -1615,6 +1633,9 @@
       case 'action:about_modal':
         openDialog({ title: 'Hakkında — UYAP Simülatörü v1.0', bodyHtml: '<p><strong>657.com.tr UYAP Masaüstü Eğitim Simülatörü</strong></p><p>Bu proje adliye personeli, avukat adayları ve GYS hazırlık öğrencilerinin UYAP ekranlarını risksiz bir ortamda tanıması amacıyla oluşturulmuştur. İçerdiği tüm veri <strong>%100 sentetiktir</strong>.</p>', closedby: 'any' });
         break;
+      case 'action:plugin_kesinlesme': window.UyapPlugin657?.openKesinlesmeDialog(); break;
+      case 'action:plugin_sureler': window.UyapPlugin657?.openSureTablosuDialog(); break;
+      case 'action:plugin_harita': window.UyapPlugin657?.openEklentiHaritasiDialog(); break;
       case 'action:reset_demo':
         openDialog({
           title: 'Demo Verilerini Sıfırla',
@@ -1646,7 +1667,10 @@
 
   // ---------- Global Keyboard Shortcuts ----------
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      window.UyapPlugin657?.openKesinlesmeDialog();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       $('#menu-search-input').focus();
       $('#menu-search-input').select();

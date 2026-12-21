@@ -195,6 +195,7 @@ html, body {
   line-height: 1.3;
 }
 .mb-trigger.mb-red { color: #b91c1c; font-weight: 600; }
+.mb-trigger.mb-plugin { color: #1d4ed8; font-weight: 700; }
 .mb-trigger:hover,
 .mb-trigger[aria-expanded="true"],
 .mb-trigger:focus-visible {
@@ -1178,6 +1179,42 @@ dialog#uyap-dialog[open] .dlg-chrome { display: flex; flex-direction: column; ma
   z-index: 12000;
   border-radius: 2px;
   cursor: pointer;
+}
+
+/* 657 Araçları Eklenti Dialog Stilleri */
+.k657-src-note {
+  margin-bottom: 8px;
+  padding: 5px 8px;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+  font-size: 11px;
+}
+.k657-group { padding: 8px 10px; }
+.k657-form {
+  display: grid;
+  grid-template-columns: 95px minmax(120px, 1fr) 85px minmax(120px, 1fr);
+  gap: 6px 8px;
+  align-items: center;
+}
+.k657-span2 { grid-column: span 2; }
+.k657-span3 { grid-column: 2 / -1; }
+.k657-span4 { grid-column: 1 / -1; }
+.k657-quick-btns { display: flex; gap: 3px; flex-wrap: wrap; }
+.k657-mini { min-height: 20px; padding: 1px 7px; font-size: 10.5px; }
+.k657-flags { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 2px; }
+.k657-chk { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.k657-headline { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.k657-headline.is-overdue { color: #b91c1c; }
+.k657-headline.is-today { color: #a16207; }
+.k657-headline.is-future { color: #166534; }
+.k657-meta { font-size: 11px; font-weight: 600; color: #1f2937; margin-bottom: 6px; }
+.k657-notes { width: 100%; resize: vertical; font-size: 11.5px; line-height: 1.45; }
+.k657-foot-info { margin-top: 6px; font-size: 10.5px; color: #475569; }
+.k657-foot-info kbd { background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 2px; padding: 0 4px; font-size: 10px; }
+@media (max-width: 640px) {
+  .k657-form { grid-template-columns: 1fr; }
+  .k657-span2, .k657-span3, .k657-span4 { grid-column: auto; }
 }
 
 /* Small-screen graceful layout */

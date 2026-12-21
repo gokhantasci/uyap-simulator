@@ -29,7 +29,7 @@ const FORBIDDEN = [
   'EREN ALBAYRAK', 'ALİ TALİP', 'EYÜP BALTA', 'HANDENUR BOYRAZ', 'ŞÜKRÜYILMAZ',
   'Hendek Ceza', '2026/1473/113968'
 ];
-for (const rel of ['index.html', 'styles.css', 'js/data.js', 'js/app.js']) {
+for (const rel of ['index.html', 'styles.css', 'js/data.js', 'js/tatiller.js', 'js/plugin-657.js', 'js/app.js']) {
   const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8').toLocaleUpperCase('tr-TR');
   for (const term of FORBIDDEN) {
     assert.ok(!txt.includes(term.toLocaleUpperCase('tr-TR')), `ZERO-PII violation in ${rel}: "${term}"`);
@@ -67,7 +67,7 @@ const server = http.createServer((req, res) => {
 
     // Screenshot 1: İş Listesi
     await page.screenshot({ path: path.join(SHOT_DIR, 'sim_01_is_listesi.png') });
-    assert.equal(await page.locator('#uyap-menubar > button.mb-trigger').count(), 17, '17 top-level menus expected');
+    assert.equal(await page.locator('#uyap-menubar > button.mb-trigger').count(), 18, '18 top-level menus expected (17 + 657 Araçları)');
 
     // Sort test
     await page.locator('#is-list-table thead button[command="--sort"]').first().click();
@@ -128,6 +128,34 @@ const server = http.createServer((req, res) => {
     assert.ok(pttOverflow.scrollW <= pttOverflow.clientW + 4, `PTT table clipped at 1440px: ${JSON.stringify(pttOverflow)}`);
     await page.screenshot({ path: path.join(SHOT_DIR, 'sim_04_ptt.png') });
     assert.ok((await page.locator('#quest-progress-badge').textContent()).includes('3/5'), 'Quest 3 should complete');
+
+    // 657 Araçları Plugin Verification (prefill from PTT + engine math + screenshot)
+    const pluginCheck = await page.evaluate(() => {
+      const P = window.UyapPlugin657;
+      const holCount = Object.keys(window.UYAP_TATILLER || {}).length;
+      const rUets = P.calculate({ dateIso: '2026-10-14', count: 2, unit: 'hafta', rejim: 'ceza', uets: true, adliIslesin: false, todayIso: '2026-12-21' });
+      const r28 = P.calculate({ dateIso: '2026-10-14', count: 2, unit: 'hafta', rejim: 'ceza', uets: false, adliIslesin: false, todayIso: '2026-10-20' });
+      const rAdliC = P.calculate({ dateIso: '2026-07-15', count: 2, unit: 'hafta', rejim: 'ceza', uets: false, adliIslesin: false, todayIso: '2026-08-01' });
+      const rAdliH = P.calculate({ dateIso: '2026-07-15', count: 2, unit: 'hafta', rejim: 'hukuk', uets: false, adliIslesin: false, todayIso: '2026-08-01' });
+      return { holCount, uetsKesin: rUets.kesinFmt, r28Son: r28.sonFmt, adliCKesin: rAdliC.kesinFmt, adliHSon: rAdliH.sonFmt, adliHNote: rAdliH.summary.includes('08.09.2026') };
+    });
+    assert.equal(pluginCheck.holCount, 205, '205 unique 2024-2035 holidays expected');
+    assert.equal(pluginCheck.uetsKesin, '03.11.2026', 'UETS 14.10.2026 + 2w CMK -> 03.11.2026');
+    assert.equal(pluginCheck.r28Son, '30.10.2026', '28.10+29.10 chain -> 30.10.2026');
+    assert.equal(pluginCheck.adliCKesin, '04.09.2026', 'CMK 331/4 -> 04.09.2026');
+    assert.equal(pluginCheck.adliHSon, '07.09.2026', 'HMK 104 -> 07.09.2026');
+    assert.equal(pluginCheck.adliHNote, true, 'HMK 104 HGK 08.09 note required');
+    await page.click('#ptt-btn-657');
+    await page.waitForSelector('dialog#uyap-dialog[open] #k657-headline');
+    assert.equal(await page.inputValue('#k657-date'), '2026-02-19', 'PTT row date 19/02/2026 should prefill');
+    await page.click('#k657-uets');
+    await page.waitForTimeout(80);
+    await page.screenshot({ path: path.join(SHOT_DIR, 'sim_06_plugin_657.png') });
+    await page.keyboard.press('Escape');
+    // Test Ctrl+Alt+K shortcut opens calculator
+    await page.keyboard.press('Control+Alt+KeyK');
+    await page.waitForSelector('dialog#uyap-dialog[open] #k657-headline');
+    await page.keyboard.press('Escape');
 
     // Quest 4: Create new tebligat -> total rises 900 -> 1.200,00 TL
     await page.click('#ptt-btn-new');
