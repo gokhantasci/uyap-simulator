@@ -1417,3 +1417,17 @@ dialog#uyap-dialog[open] .dlg-chrome { display: flex; flex-direction: column; ma
   }
   html, body, .uyap-window, .workspace-main, .workspace-panels { height: auto; overflow: visible; border: 0; }
 }
+
+/* ---------- Gezginden gelen ekranlar: gerçek konumlarıyla ---------- */
+.ge-kaydir { overflow: auto; height: 100%; background: #eee; }
+.ge-alan { position: relative; font-size: 12px; }
+.ge-alan > * { position: absolute; box-sizing: border-box; margin: 0; }
+.ge-alan .ge { min-width: 0; min-height: 0; padding: 0 4px; font-size: 12px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ge-alan textarea.ge { white-space: pre-wrap; padding: 3px; resize: none; }
+.ge-yazi { display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: visible; color: #000; }
+.ge-kutu { border: 1px solid #a9a9a9; pointer-events: none; }
+.ge-kutu > span { position: absolute; top: -8px; left: 8px; padding: 0 3px; background: #eee; color: #000; }
+.ge-bos, .ge-tablo { background: #fff; border: 1px solid #a0a0a0; overflow: auto; }
+.ge-tablo table { width: 100%; }
+.ge-sekme { border: 1px solid #a9a9a9; background: #dcdcdc; color: #000; }
+.ge-sekme.secili { background: #f3efb8; font-weight: 700; }

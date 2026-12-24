@@ -503,6 +503,8 @@
     raporlar: { title: 'Raporlar / Hedef Süre', code: 'RPR_HDF_002' },
     senaryolar: { title: 'Eğitim Senaryoları (Görev Modu)', code: 'EGT_SNR_001' }
   };
+  const GE = Object.fromEntries((window.UYAP_EKRANLAR || []).map(e => ['ge_' + e.kod, e]));
+  for (const id in GE) TAB_META[id] = { title: GE[id].ad, code: GE[id].kod };
 
   function openTab(id) {
     if (!TAB_META[id]) return;
@@ -646,6 +648,7 @@
     else if (id === 'kesinlesme') renderKesinlesme(p);
     else if (id === 'raporlar') renderRaporlar(p);
     else if (id === 'senaryolar') renderSenaryolar(p);
+    else if (GE[id]) p.innerHTML = bannerHtml(id) + window.UyapEkranCiz(GE[id]);
     wireBanner(p);
   }
 

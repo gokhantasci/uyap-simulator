@@ -22,14 +22,11 @@ const SHOT_DIR = process.argv[2] || path.join(ROOT, 'tests', 'shots');
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 
 // 1. Strict Zero-PII check (NONE of the real names/codes/addresses/barcodes from screenshots may exist!)
-const FORBIDDEN = [
-  'GÖKHAN TAŞÇI', 'AB139329', '1007091', 'KERİM BOZKURT', 'Sakarya 1. Asliye',
-  'TALATPAŞA', 'DAMLAPINAR', '4007462382138', '4007444685899', '4007398199206',
-  'ARZU ALŞAN', 'HARUN KIRTAY', 'NİHAL ÇOPAN', 'ERHAN DURSUN', 'HÜLYA SERT',
-  'EREN ALBAYRAK', 'ALİ TALİP', 'EYÜP BALTA', 'HANDENUR BOYRAZ', 'ŞÜKRÜYILMAZ',
-  'Hendek Ceza', '2026/1473/113968'
-];
-for (const rel of ['index.html', 'styles.css', 'js/data.js', 'js/tatiller.js', 'js/tarife.js', 'js/plugin-657.js', 'js/app.js']) {
+// Liste depoda tutulmaz: kendisi kişisel veridir. Yalnız bu bilgisayardaki gizli klasörden okunur.
+const YASAK = process.env.UYAP_SIM_YASAK || 'D:/Yazılım/.secrets/uyap-sim-yasak.txt';
+const FORBIDDEN = fs.existsSync(YASAK) ? fs.readFileSync(YASAK, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+if (!FORBIDDEN.length) console.log('UYARI: yasak liste yok, kişisel veri denetimi atlandı');
+for (const rel of ['index.html', 'styles.css', 'README.md', 'tests/smoke.cjs', ...fs.readdirSync(path.join(ROOT, 'js')).map(f => 'js/' + f)]) {
   const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8').toLocaleUpperCase('tr-TR');
   for (const term of FORBIDDEN) {
     assert.ok(!txt.includes(term.toLocaleUpperCase('tr-TR')), `ZERO-PII violation in ${rel}: "${term}"`);
